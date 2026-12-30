@@ -130,6 +130,8 @@ def _format_report(report_path: Path) -> list[str]:
     total = len(all_passed) + len(all_failed)
     if total:
         pass_pct = round(100 * len(all_passed) / total)
+        if all_failed and pass_pct == 100:
+            pass_pct = "<100"
         lines.append("### Check results\n")
         lines.append("| Result | Count |")
         lines.append("|--------|-------|")
