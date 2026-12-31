@@ -44,6 +44,7 @@ from flight_blender.domain_types.scd import (
 )
 from flight_blender.domain_types.scd import Polygon as Plgn
 from flight_blender.plugins.loader import load_plugin
+from flight_blender.repositories.constraint_repo import SQLAlchemyConstraintRepository
 from flight_blender.repositories.flight_declarations_repo import SQLAlchemyFlightDeclarationRepository
 from flight_blender.services.conformance_svc import FlightOperationConformanceHelper
 
@@ -1133,9 +1134,13 @@ class CustomVolumeGenerator:
 
 async def submit_flight_declaration_to_dss(flight_declaration_id: str, fd_repo: SQLAlchemyFlightDeclarationRepository):
     """Submit a flight declaration to the DSS."""
+    # The creator uses the converter and constraint repo only after the DSS has accepted the
+    # reference. Omitting either raises there, rolling back SQL and orphaning the DSS reference.
     my_dss_opint_creator = DSSOperationalIntentsCreator(
         flight_declaration_id=uuid.UUID(flight_declaration_id),
         fd_repo=fd_repo,
+        constraint_repo=SQLAlchemyConstraintRepository(fd_repo.db),
+        operational_intents_converter=OperationalIntentsConverter(),
     )
     return await my_dss_opint_creator.submit_flight_declaration_to_dss()
 

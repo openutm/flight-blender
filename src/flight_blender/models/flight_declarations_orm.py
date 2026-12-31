@@ -1,8 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from flight_blender.db.session import Base
@@ -11,7 +10,7 @@ from flight_blender.db.session import Base
 class FlightDeclarationORM(Base):
     __tablename__ = "flight_declaration_operations_flightdeclaration"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     operational_intent: Mapped[str] = mapped_column(Text, nullable=False)
     flight_declaration_raw_geojson: Mapped[str | None] = mapped_column(Text, nullable=True)
     type_of_operation: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
@@ -32,9 +31,9 @@ class FlightDeclarationORM(Base):
 class FlightOperationalIntentDetailORM(Base):
     __tablename__ = "flight_declaration_operations_flightoperationalintentdetail"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     declaration_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("flight_declaration_operations_flightdeclaration.id", ondelete="CASCADE"),
         unique=True,
         nullable=False,
@@ -51,9 +50,9 @@ class FlightOperationalIntentDetailORM(Base):
 class FlightOperationalIntentReferenceORM(Base):
     __tablename__ = "flight_declaration_operations_flightoperationalintentreference"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     declaration_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("flight_declaration_operations_flightdeclaration.id", ondelete="CASCADE"),
         unique=True,
         nullable=False,
@@ -75,9 +74,9 @@ class FlightOperationalIntentReferenceORM(Base):
 class SubscriberORM(Base):
     __tablename__ = "flight_declaration_operations_subscriber"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     operational_intent_reference_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("flight_declaration_operations_flightoperationalintentreference.id", ondelete="CASCADE"),
         nullable=False,
     )
@@ -90,9 +89,9 @@ class SubscriberORM(Base):
 class CompositeOperationalIntentORM(Base):
     __tablename__ = "flight_declaration_operations_compositeoperationalintent"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     declaration_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("flight_declaration_operations_flightdeclaration.id", ondelete="CASCADE"),
         unique=True,
         nullable=False,
@@ -103,12 +102,12 @@ class CompositeOperationalIntentORM(Base):
     alt_max: Mapped[float] = mapped_column(Float, nullable=False)
     alt_min: Mapped[float] = mapped_column(Float, nullable=False)
     operational_intent_details_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("flight_declaration_operations_flightoperationalintentdetail.id", ondelete="CASCADE"),
         nullable=False,
     )
     operational_intent_reference_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("flight_declaration_operations_flightoperationalintentreference.id", ondelete="CASCADE"),
         nullable=False,
     )
@@ -117,7 +116,7 @@ class CompositeOperationalIntentORM(Base):
 class PeerOperationalIntentDetailORM(Base):
     __tablename__ = "flight_declaration_operations_peeroperationalintentdetail"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     volumes: Mapped[str] = mapped_column(Text, nullable=False, default="")
     off_nominal_volumes: Mapped[str] = mapped_column(Text, nullable=False, default="")
     priority: Mapped[int] = mapped_column(Integer, nullable=False)
@@ -130,7 +129,7 @@ class PeerOperationalIntentDetailORM(Base):
 class PeerOperationalIntentReferenceORM(Base):
     __tablename__ = "flight_declaration_operations_peeroperationalintentreference"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     uss_availability: Mapped[str] = mapped_column(String(256), nullable=False)
     ovn: Mapped[str | None] = mapped_column(String(128), nullable=True)
     manager: Mapped[str] = mapped_column(String(256), nullable=False)
@@ -148,19 +147,19 @@ class PeerOperationalIntentReferenceORM(Base):
 class PeerCompositeOperationalIntentORM(Base):
     __tablename__ = "flight_declaration_operations_peercompositeoperationalintent"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     bounds: Mapped[str] = mapped_column(String(140), nullable=False)
     start_datetime: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
     end_datetime: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
     alt_max: Mapped[float] = mapped_column(Float, nullable=False)
     alt_min: Mapped[float] = mapped_column(Float, nullable=False)
     operational_intent_details_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("flight_declaration_operations_peeroperationalintentdetail.id", ondelete="CASCADE"),
         nullable=False,
     )
     operational_intent_reference_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("flight_declaration_operations_peeroperationalintentreference.id", ondelete="CASCADE"),
         nullable=False,
     )
@@ -171,9 +170,9 @@ class PeerCompositeOperationalIntentORM(Base):
 class FlightOperationTrackingORM(Base):
     __tablename__ = "flight_declaration_operations_flightoperationtracking"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     flight_declaration_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("flight_declaration_operations_flightdeclaration.id", ondelete="CASCADE"),
         nullable=False,
     )
