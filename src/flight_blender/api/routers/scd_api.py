@@ -23,14 +23,17 @@ from flight_blender.schemas.scd import (
 from flight_blender.services import scd_svc
 from flight_blender.services.scd_svc import SCDService
 
-router = APIRouter(prefix="/scd")
+router = APIRouter(prefix="/scd", tags=["SCD"])
 
 
-async def _flight_declaration_repo(db: AsyncSession = Depends(async_get_db)) -> SQLAlchemyFlightDeclarationRepository:
+# Commit the shared planning/notification transaction before sending a response.
+# Once the DSS accepts a reference, a peer may immediately query USS details;
+# request-scoped teardown can otherwise acknowledge a stale or absent row.
+async def _flight_declaration_repo(db: AsyncSession = Depends(async_get_db, scope="function")) -> SQLAlchemyFlightDeclarationRepository:
     return SQLAlchemyFlightDeclarationRepository(db)
 
 
-async def _notifications_repo(db: AsyncSession = Depends(async_get_db)) -> SQLAlchemyNotificationsRepository:
+async def _notifications_repo(db: AsyncSession = Depends(async_get_db, scope="function")) -> SQLAlchemyNotificationsRepository:
     return SQLAlchemyNotificationsRepository(db)
 
 

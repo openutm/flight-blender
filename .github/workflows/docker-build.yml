@@ -14,7 +14,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Build Docker image
         run: docker build -t flight-blender:test .
       - name: Run Trivy vulnerability scanner
@@ -37,7 +37,7 @@ jobs:
           severity: CRITICAL,HIGH,MEDIUM
       - name: Upload SARIF to GitHub Security
         if: always()
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@v4.39.1
         with:
           sarif_file: trivy-results.sarif
           category: trivy

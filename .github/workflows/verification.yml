@@ -32,7 +32,7 @@ jobs:
 
     steps:
       - name: Checkout flight-blender
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       # Build from the current branch so the test environment exercises this
       # exact code, not the published Docker Hub image.
@@ -41,7 +41,7 @@ jobs:
 
       # Check out the verification toolkit next to our repo.
       - name: Checkout openutm/verification
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: openutm/verification
           path: verification
@@ -66,6 +66,8 @@ jobs:
 
       - name: Install uv
         uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
 
       - name: Install verification toolkit
         run: uv sync --locked --all-extras --dev
@@ -78,7 +80,7 @@ jobs:
         working-directory: verification
 
       - name: Upload verification reports
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: verification-reports-${{ github.event.pull_request.number || github.run_id }}
@@ -96,7 +98,7 @@ jobs:
         working-directory: verification/tests
 
       - name: Upload Flight Blender stack logs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: flight-blender-logs-${{ github.event.pull_request.number || github.run_id }}

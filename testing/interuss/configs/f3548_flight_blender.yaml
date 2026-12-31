@@ -4,7 +4,7 @@
 # Key changes from the dev/f3548_self_contained.yaml baseline:
 #   - flight_blender replaces uss1_core as the system under test
 #   - stop_fast: false so ALL tests run and we always get a full report
-#   - no validation block so uss_qualifier always exits 0 regardless of failures
+#   - no validation block so all reports are generated; the runner checks the actual suite verdict
 #
 # Required environment variables (passed to `docker run`):
 #   AUTH_SPEC  - e.g. DummyOAuth(http://oauth.authority.localutm:8085/token,flight-blender.localutm)
