@@ -154,6 +154,11 @@ run_qualifier() {
   fi
 
   section "uss_qualifier: ${name}"
+  # Keep a prior local report as evidence, but never let it satisfy this run.
+  local report_path="${OUTPUT_DIR}/${output_path}/report.json"
+  if [[ -f "${report_path}" ]]; then
+    mv -- "${report_path}" "${report_path}.previous.$(date +%s).$$" || return 1
+  fi
   "${cmd[@]}"
 }
 
@@ -270,9 +275,16 @@ if [[ "${NETRID_RC}" -ne 0 ]]; then
   warn "NetRID v22a uss_qualifier exited with ${NETRID_RC}; reports were still generated when available."
 fi
 
-if [[ "${F3548_RC}" -ne 0 || "${NETRID_RC}" -ne 0 ]]; then
-  warn "uss_qualifier command failures are treated as warnings; inspect the uploaded reports for details."
-  exit 0
+# The configuration deliberately keeps running after individual failures. A
+# successful process exit does not prove a successful qualification.
+EXPECTED_REPORTS=()
+[[ "${RUN_F3548}" == "true" ]] && EXPECTED_REPORTS+=("${OUTPUT_DIR}/f3548/report.json")
+[[ "${RUN_NETRID}" == "true" ]] && EXPECTED_REPORTS+=("${OUTPUT_DIR}/netrid_v22a/report.json")
+REPORT_RC=0
+python3 "${SCRIPT_DIR}/check_qualification_reports.py" "${EXPECTED_REPORTS[@]}" || REPORT_RC=$?
+if [[ "${F3548_RC}" -ne 0 || "${NETRID_RC}" -ne 0 || "${REPORT_RC}" -ne 0 ]]; then
+  log "ERROR: InterUSS qualification failed or is incomplete; inspect the reports."
+  exit 1
 fi
 
-log "All uss_qualifier runs completed successfully."
+log "All requested uss_qualifier suites passed."
