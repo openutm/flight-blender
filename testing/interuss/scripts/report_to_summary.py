@@ -131,7 +131,7 @@ def _format_report(report_path: Path) -> list[str]:
     if total:
         pass_pct = round(100 * len(all_passed) / total)
         if all_failed and pass_pct == 100:
-            pass_pct = "<100"
+            pass_pct = "<100"  # nosec B105: percentage label.
         lines.append("### Check results\n")
         lines.append("| Result | Count |")
         lines.append("|--------|-------|")
