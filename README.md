@@ -78,6 +78,7 @@ Follow our simple 5-step guide to deploy Flight Blender and explore its core fea
 
 - **API Specification**: Explore the [API documentation](http://redocly.github.io/redoc/?url=https://raw.githubusercontent.com/openutm/flight-blender/master/api/flight-blender-server-1.0.0-resolved.yaml) to understand available endpoints and data interactions.
 - **Flight Tracking Data**: Review the [Air-traffic Data Protocol](https://github.com/openutm-labs/airtraffic-data-protocol-development/blob/master/Airtraffic-Data-Protocol.md).
+- **Ground Control Station Connector**: See how the separate Digital Airspace Connector [integrates with Flight Blender](docs/GCS_CONNECTOR.md).
 
 ---
 
