@@ -1,8 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from flight_blender.db.session import Base
@@ -11,9 +10,9 @@ from flight_blender.db.session import Base
 class ConformanceRecordORM(Base):
     __tablename__ = "conformance_monitoring_operations_conformancerecord"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     flight_declaration_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("flight_declaration_operations_flightdeclaration.id", ondelete="CASCADE"),
         nullable=False,
     )
@@ -23,7 +22,7 @@ class ConformanceRecordORM(Base):
     event_type: Mapped[str] = mapped_column(String(20), nullable=False)
     geofence_breach: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     geofence_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         ForeignKey("geo_fence_operations_geofence.id", ondelete="SET NULL"),
         nullable=True,
     )

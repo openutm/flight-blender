@@ -74,7 +74,8 @@ reportAbstractUsage = "none"
 
 [tool.pytest.ini_options]
 addopts = "-v --tb=short"
-testpaths = ["tests"]
+# The InterUSS script tests include the qualification verdict gate; CI runs bare `pytest`.
+testpaths = ["tests", "testing/interuss/scripts"]
 env = [
     "USE_LOCAL_SQLITE_DATABASE=1",
     "DATABASE_URL=sqlite:////tmp/flight_blender_tests.sqlite3",
