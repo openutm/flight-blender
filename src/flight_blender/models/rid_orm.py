@@ -1,8 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, Integer, String, Text
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Boolean, DateTime, Integer, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from flight_blender.db.session import Base
@@ -11,8 +10,8 @@ from flight_blender.db.session import Base
 class ISASubscriptionORM(Base):
     __tablename__ = "rid_operations_isasubscription"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    subscription_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    subscription_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True, default=uuid.uuid4)
     view: Mapped[str | None] = mapped_column(Text, nullable=True)
     flight_details: Mapped[str | None] = mapped_column(Text, nullable=True)
     end_datetime: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -25,7 +24,7 @@ class ISASubscriptionORM(Base):
 class RIDFlightDetailORM(Base):
     __tablename__ = "rid_operations_ridflightdetail"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     operation_description: Mapped[str | None] = mapped_column(Text, nullable=True)
     operator_location: Mapped[str | None] = mapped_column(Text, nullable=True)
     operator_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
