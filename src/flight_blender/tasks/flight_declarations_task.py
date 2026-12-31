@@ -11,7 +11,7 @@ from flight_blender.clients.notification_client import NotificationFactory
 from flight_blender.config import settings
 from flight_blender.db.session import async_task_session
 from flight_blender.domain_types.notifications import FlightDeclarationUpdateMessage
-from flight_blender.domain_types.scd import NotifyPeerUSSPostPayload, OperationalIntentDetailsUSSResponse, OperationalIntentUSSDetails
+from flight_blender.domain_types.scd import OperationalIntentUSSDetails
 from flight_blender.repositories.flight_declarations_repo import SQLAlchemyFlightDeclarationRepository
 from flight_blender.services.flight_declarations_svc import submit_flight_declaration_to_dss, verify_and_update_declaration_state
 
@@ -87,30 +87,17 @@ async def _async_submit_flight_declaration_to_dss(flight_declaration_id: str) ->
 
         subscribers = opint_submission_result.dss_response.subscribers
         if subscribers:
-            for subscriber in subscribers:
-                subscriptions_raw = subscriber.subscriptions
-                uss_base_url = subscriber.uss_base_url
-                flight_blender_base_url = settings.FLIGHTBLENDER_FQDN
-
-                if uss_base_url != flight_blender_base_url:
-                    op_int_details = from_dict(
-                        data_class=OperationalIntentUSSDetails,
-                        data=json.loads(flight_declaration.operational_intent),
-                    )
-                    operational_intent = OperationalIntentDetailsUSSResponse(
-                        reference=opint_submission_result.dss_response.operational_intent_reference,
-                        details=op_int_details,
-                    )
-                    post_notification_payload = NotifyPeerUSSPostPayload(
-                        operational_intent_id=str(created_opint),
-                        operational_intent=operational_intent,
-                        subscriptions=subscriptions_raw,
-                    )
-                    scd_ops = SCDOperations()
-                    scd_ops.notify_peer_uss(
-                        uss_base_url=uss_base_url,
-                        notification_payload=post_notification_payload,
-                    )
+            op_int_details = from_dict(
+                data_class=OperationalIntentUSSDetails,
+                data=json.loads(flight_declaration.operational_intent),
+            )
+            # Skips Flight Blender's own subscriptions; an unreachable peer does not fail the task.
+            await SCDOperations().process_peer_uss_notifications(
+                all_subscribers=subscribers,
+                operational_intent_details=op_int_details,
+                operational_intent_reference=opint_submission_result.dss_response.operational_intent_reference,
+                operational_intent_id=str(created_opint),
+            )
 
     logger.info("Details of the submission status %s" % opint_submission_result.message)
 
